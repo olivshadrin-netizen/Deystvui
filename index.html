@@ -287,7 +287,14 @@ function makeTask(t){
   const del=document.createElement('button');del.className='delete';del.textContent='×';
   del.title='Удалить задачу';del.setAttribute('aria-label','Удалить '+t.text);
   del.addEventListener('click',()=>deleteTask(t.id));
-  row.append(check,body,del);
+const edit=document.createElement('button');
+edit.className='delete';
+edit.textContent='✏️';
+edit.title='Изменить задачу';
+edit.setAttribute('aria-label','Изменить '+t.text);
+edit.addEventListener('click',()=>editTask(t.iconst edit=document.createElement('button');
+
+row.append(check,body,edit,del);
   return row;
 }
 function render(){
