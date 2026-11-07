@@ -292,8 +292,7 @@ edit.className='delete';
 edit.textContent='✏️';
 edit.title='Изменить задачу';
 edit.setAttribute('aria-label','Изменить '+t.text);
-edit.addEventListener('click',()=>editTask(t.iconst edit=document.createElement('button');
-
+edit.addEventListener('click',()=>editTask(t.id));
 row.append(check,body,edit,del);
   return row;
 }
