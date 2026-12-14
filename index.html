@@ -146,6 +146,14 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:24px 0 8px}
     </div>
     <div id="taskList"></div>
   </div>
+
+<div class="panel">
+  <div class="panel-head"><h2>Резервная копия</h2></div>
+  <p class="small-note">Сохрани свои задачи в файл, чтобы не потерять их.</p>
+  <button class="secondary full-button" onclick="exportTasks()">↓ Скачать копию задач</button>
+  <button class="secondary full-button" onclick="$('importFile').click()">↑ Восстановить из файла</button>
+  <input id="importFile" type="file" accept=".json,application/json" style="display:none" onchange="importTasks(event)">
+</div>
   <div class="tip">💡 Не нужно успеть всё. Выбери важное и оставь место для отдыха.</div>
 </section>
 
@@ -206,7 +214,72 @@ function formatDate(s){
 }
 function save(){
   try{localStorage.setItem(KEY,JSON.stringify(tasks))}
-  catch(e){alert('Не удалось сохранить задачи в этом браузере.')}
+  catch(e){alert('Не удалось сохранить задачи в этом браузере.')}function exportTasks(){
+  const backup={
+    version:1,
+    exportedAt:new Date().toISOString(),
+    tasks:tasks
+  };
+
+  const blob=new Blob(
+    [JSON.stringify(backup,null,2)],
+    {type:'application/json'}
+  );
+
+  const url=URL.createObjectURL(blob);
+  const link=document.createElement('a');
+  link.href=url;
+  link.download='deystvui-backup-'+today+'.json';
+  link.click();
+  URL.revokeObjectURL(url);
+}
+
+function importTasks(event){
+  const file=event.target.files[0];
+  if(!file)return;
+
+  const reader=new FileReader();
+
+  reader.onload=function(){
+    try{
+      const data=JSON.parse(reader.result);
+      const imported=Array.isArray(data)?data:data.tasks;
+
+      if(!Array.isArray(imported)){
+        throw new Error('Неверный формат файла');
+      }
+
+      if(!imported.every(t=>t&&typeof t==='object'&&typeof t.text==='string')){
+        throw new Error('В файле обнаружены некорректные задачи');
+      }
+
+      if(!confirm('Восстановить '+imported.length+' задач? Текущий список будет заменён.')){
+        event.target.value='';
+        return;
+      }
+
+      tasks=imported.map(t=>({
+        id:t.id??(Date.now()+Math.random()),
+        text:t.text,
+        done:Boolean(t.done),
+        category:t.category||'Быт и личное',
+        priority:t.priority||'medium',
+        date:t.date||today
+      }));
+
+      save();
+      render();
+      alert('Задачи успешно восстановлены!');
+
+    }catch(error){
+      alert('Не удалось прочитать файл. Проверь, что это резервная копия «Действуй».');
+    }
+
+    event.target.value='';
+  };
+
+  reader.readAsText(file);
+}
 }
 function showView(id){
   document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===id));
