@@ -213,8 +213,14 @@ function formatDate(s){
   return p.length===3?p[2]+'.'+p[1]+'.'+p[0]:s;
 }
 function save(){
-  try{localStorage.setItem(KEY,JSON.stringify(tasks))}
-  catch(e){alert('Не удалось сохранить задачи в этом браузере.')}function exportTasks(){
+  try{
+    localStorage.setItem(KEY,JSON.stringify(tasks));
+  }catch(e){
+    alert('Не удалось сохранить задачи в этом браузере.');
+  }
+}
+
+function exportTasks(){
   const backup={
     version:1,
     exportedAt:new Date().toISOString(),
@@ -279,7 +285,7 @@ function importTasks(event){
   };
 
   reader.readAsText(file);
-}
+
 }
 function showView(id){
   document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===id));
